@@ -211,7 +211,7 @@ for idx, (num, title, sub, active) in enumerate(items):
     text(s, x + 0.88, y + 0.16, 2.3, 0.3, title, 13.5, title_col, bold=True)
     text(s, x + 0.88, y + 0.48, 4.6, 0.3, sub, 9.5, sub_col)
     if active:
-        text(s, x + 4.83, y + 0.26, 0.8, 0.3, "СЕЙЧАС", 8, LIME, bold=True, align=PP_ALIGN.RIGHT)
+        text(s, x + 4.83, y + 0.26, 0.8, 0.3, "СТАРТ", 8, LIME, bold=True, align=PP_ALIGN.RIGHT)
 
 text(s, 0.67, 6.86, 7.4, 0.25, "Принцип: не защищаем цифры, которые ещё не проверены.", 9.5, MUTED, italic=True)
 footer(s, 2)
