@@ -1,5 +1,6 @@
 import { mock, rest } from 'mock-config-server'
 import { addDays, dayKeyOf, zonedDayStartIso } from './app/shared/lib/calendar'
+import { BRAND } from './app/shared/theme/brand'
 import type { components } from './app/shared/api/schema'
 import { peakUsage, type BatteryCommit } from './mock/capacity'
 import {
@@ -76,10 +77,10 @@ const slugify = (value: string): string => value
 
 const tenant: Tenant = {
   id: uid(1),
-  name: 'Северный ветер',
-  slug: 'severny-veter',
+  name: BRAND.name,
+  slug: 'tzd-rent',
   logo_url: null,
-  primary_color: '#0f766e',
+  primary_color: BRAND.primaryColor,
   timezone: 'Europe/Moscow',
   currency: 'RUB',
   vapid_public_key: null,

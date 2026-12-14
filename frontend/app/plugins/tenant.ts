@@ -1,14 +1,15 @@
 import { fetchTenant, useTenant } from '~/entities/tenant'
 import { useApi } from '~/shared/api'
+import { brandCssVars } from '~/shared/theme'
 
 export default defineNuxtPlugin(async () => {
   const tenant = useTenant()
 
+  // Один style-тег на тенанта: полная шкала `--p-primary-50…950` плюс
+  // семантика для светлой и тёмной темы (см. `shared/theme/palette.ts`).
   useHead(() => ({
     style: tenant.value
-      ? [{
-          innerHTML: `:root{--p-primary-color:${tenant.value.primary_color};--p-primary-hover-color:${tenant.value.primary_color}}`,
-        }]
+      ? [{ id: 'tenant-brand', textContent: brandCssVars(tenant.value.primary_color) }]
       : [],
   }))
 

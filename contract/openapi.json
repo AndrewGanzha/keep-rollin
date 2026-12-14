@@ -833,10 +833,10 @@
         "required": ["id", "name", "slug", "timezone", "currency", "primary_color", "policies"],
         "properties": {
           "id": { "type": "string", "format": "uuid" },
-          "name": { "type": "string", "examples": ["Северный Ветер"] },
-          "slug": { "type": "string", "examples": ["severny-veter"] },
+          "name": { "type": "string", "examples": ["TZD Rent"] },
+          "slug": { "type": "string", "examples": ["tzd-rent"] },
           "logo_url": { "type": ["string", "null"] },
-          "primary_color": { "type": "string", "examples": ["#0f766e"] },
+          "primary_color": { "type": "string", "examples": ["#00AEEF"] },
           "timezone": { "type": "string", "examples": ["Europe/Moscow"] },
           "currency": { "type": "string", "examples": ["RUB"] },
           "vapid_public_key": { "type": ["string", "null"] },

@@ -576,12 +576,12 @@ export interface components {
         Tenant: {
             /** Format: uuid */
             id: string;
-            /** @example Северный Ветер */
+            /** @example TZD Rent */
             name: string;
-            /** @example severny-veter */
+            /** @example tzd-rent */
             slug: string;
             logo_url?: string | null;
-            /** @example #0f766e */
+            /** @example #00AEEF */
             primary_color: string;
             /** @example Europe/Moscow */
             timezone: string;

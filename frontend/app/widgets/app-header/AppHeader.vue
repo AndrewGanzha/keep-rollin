@@ -2,6 +2,8 @@
 import { useSessionStore } from '~/entities/session'
 import { useTenant } from '~/entities/tenant'
 import { LogoutButton } from '~/features/session/logout'
+import { BRAND } from '~/shared/theme'
+import { BrandLogo } from '~/shared/ui'
 
 const tenant = useTenant()
 const session = useSessionStore()
@@ -31,12 +33,13 @@ const toggleTheme = () => {
       <NuxtLink
         to="/"
         class="header__brand"
+        :aria-label="`${tenant?.name ?? BRAND.name} — на главную`"
       >
-        <i
-          class="pi pi-bolt"
-          aria-hidden="true"
+        <BrandLogo
+          :alt="tenant?.name ?? BRAND.name"
+          :height="30"
+          :dark="dark"
         />
-        <span>{{ tenant?.name ?? 'Keep Rollin' }}</span>
       </NuxtLink>
 
       <nav
@@ -121,11 +124,7 @@ const toggleTheme = () => {
 .header__brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--p-primary-color);
-  font-weight: 700;
   text-decoration: none;
-  white-space: nowrap;
 }
 
 .header__nav {

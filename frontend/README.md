@@ -8,7 +8,7 @@
 | Что | Версия / решение |
 | --- | --- |
 | Фреймворк | Nuxt 4, Vue 3.5, TypeScript strict |
-| UI | **только PrimeVue 4.5** (+ `@primevue/themes` Aura, `primelocale/ru.json`) |
+| UI | **только PrimeVue 4.5** (+ `@primevue/themes`, `primelocale/ru.json`); Aura с фирменной палитрой TZD Rent |
 | Состояние | Pinia (сессия, тенант), `useAsyncData` для серверных данных |
 | API-клиент | `openapi-typescript` + `openapi-fetch`, генерация из контракта |
 | Mock | `mock-config-server` (siberiacancode), `mock-server.config.ts` |
@@ -39,9 +39,12 @@ app/
   widgets/     # самостоятельные блоки экрана (шапка, сетка лотов, список аренд)
   features/    # пользовательские сценарии: вход, фильтры, бронь, отмена
   entities/    # домен: lot, category, rental, session, tenant (api + model + ui)
-  shared/      # api-клиент, ошибки, форматтеры, ui-примитивы
+  shared/      # api-клиент, ошибки, форматтеры, ui-примитивы, theme/ (бренд)
   plugins/     # api, сессия, тенант/брендинг, сервисы PrimeVue
   middleware/  # auth, guest
+public/
+  brand/       # логотип TZD Rent в двух вариантах: on-light / on-dark
+  favicon.png  # знак (стрелка) из логотипа
 ```
 
 Правила импортов (проверяются ESLint, `no-restricted-imports`):
@@ -55,6 +58,30 @@ app/
 | `shared` | только внешние библиотеки |
 
 Каждый слайс отдаёт public API через `index.ts`; внутренние файлы наружу не импортируются.
+
+## Брендинг
+
+Демо-стенд оформлен под заказчика **TZD RENT** (синий `#00AEEF` + чёрный/белый знак).
+
+- `app/shared/theme/brand.ts` — единый источник правды: имя, бренд-цвет, пути к логотипам.
+  Его используют пресет, мок и компоненты, поэтому цвет меняется в одном месте.
+- `app/shared/theme/palette.ts` — генерация шкалы `50…950` из бренд-цвета в OKLCH:
+  оттенок сохраняется, шаг `500` равен исходному цвету. Там же `contrastRatio` и
+  `brandCssVars` (полный набор `--p-primary-*` для светлой и тёмной темы).
+- `app/shared/theme/preset.ts` — `TzdRentPreset` для PrimeVue: заменяет emerald-палитру
+  Aura, чтобы до загрузки тенанта не проступал Nuxt-зелёный.
+- `plugins/tenant.ts` — рантайм-брендинг white-label: берёт `primary_color` из
+  `/public/tenant` и перекрывает всю шкалу `--p-primary-*` (одного `--p-primary-color`
+  недостаточно — на нём висят подсветка меню, градиенты карточек и фокус-ринги).
+  Селекторы задвоены (`:root:root`), иначе PrimeVue со своим `:root, :host` побеждает
+  по порядку подключения.
+- `shared/ui/BrandLogo.vue` — отдаёт `on-light` или `on-dark` вариант по флагу `dark`
+  из шапки (тема хранится в `useState`, поэтому SSR сразу рисует нужный знак).
+- Заголовки/футер/404 берут имя из `BRAND.name`; favicon и `theme-color` — в `nuxt.config.ts`.
+
+Проверки: `tests/theme.test.ts` (шаг 500 = бренд-цвет, монотонность шкалы, контраст
+текста на кнопке ≥ 4.5:1, наличие переменных для обеих тем).
+
 
 ## Правила (senior-чек-лист)
 

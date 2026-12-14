@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useSessionStore } from '~/entities/session'
+import { BRAND } from '~/shared/theme'
 import { AppHeader } from '~/widgets/app-header'
 
 const session = useSessionStore()
@@ -30,7 +31,7 @@ const session = useSessionStore()
       <slot />
     </main>
     <footer class="footer muted">
-      Демо-стенд на мок-данных · Keep Rollin
+      Демо-стенд на мок-данных · {{ BRAND.name }}
     </footer>
   </div>
 </template>

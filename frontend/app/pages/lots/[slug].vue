@@ -3,6 +3,7 @@ import { useSessionStore } from '~/entities/session'
 import { BookingDialog } from '~/features/booking/create'
 import { useLotPage } from '~/features/lot-page'
 import { ErrorState } from '~/shared/ui'
+import { BRAND } from '~/shared/theme'
 import { LotDetails } from '~/widgets/lot-details'
 
 const route = useRoute()
@@ -21,7 +22,9 @@ const onBook = async () => {
   bookingOpen.value = true
 }
 
-useHead(() => ({ title: lot.value ? `${lot.value.name} — Keep Rollin` : 'Лот — Keep Rollin' }))
+useHead(() => ({
+  title: lot.value ? `${lot.value.name} — ${BRAND.name}` : `Лот — ${BRAND.name}`,
+}))
 </script>
 
 <template>
