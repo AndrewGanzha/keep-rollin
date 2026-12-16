@@ -121,37 +121,34 @@ def top_rule(slide, num_txt, section):
 s = prs.slides.add_slide(BLANK)
 bg(s)
 top_rule(s, "06", "Источники финансирования")
-text(s, 0.65, 0.96, 11.0, 0.6, "Финансирование: 200 тыс. ₽ без кредита", 28, INK, bold=True)
-text(s, 0.67, 1.55, 11.2, 0.3, "75% — собственные средства, 25% — грант. Процентов и долговой нагрузки нет.", 10.5, MUTED)
+text(s, 0.65, 0.96, 11.0, 0.6, "Финансирование: 200 тыс. ₽ собственных средств", 27, INK, bold=True)
+text(s, 0.67, 1.55, 11.2, 0.3, "100% — собственные средства. Процентов и долговой нагрузки нет.", 10.5, MUTED)
 
 # structure
 text(s, 0.55, 2.05, 4.0, 0.28, "СТРУКТУРА КАПИТАЛА", 9.5, TEAL_DARK, bold=True)
 # stacked bar
-rect(s, 0.55, 2.42, 7.4 * 0.75, 0.5, INK, None, radius=0.2)
-rect(s, 0.55 + 7.4 * 0.75, 2.42, 7.4 * 0.25, 0.5, TEAL, None, radius=0.2)
-text(s, 0.8, 2.54, 3.2, 0.24, "150 000 ₽ · 75%", 9.5, LIME, bold=True)
-text(s, 0.55 + 7.4 * 0.75 + 0.15, 2.54, 1.8, 0.24, "50 000 ₽ · 25%", 9.5, WHITE, bold=True)
+rect(s, 0.55, 2.42, 7.4, 0.5, INK, None, radius=0.2)
+text(s, 0.8, 2.54, 3.2, 0.24, "200 000 ₽ · 100%", 9.5, LIME, bold=True)
 
 rows = [
-    ("Собственные средства", "150 000 ₽", "75%", INK),
-    ("Грант / акселератор", "50 000 ₽", "25%", TEAL),
+    ("Собственные средства", "200 000 ₽", "100%", INK),
     ("Кредит", "0 ₽", "0%", RGBColor(0xD8, 0xDF, 0xD8)),
 ]
 for i, (head, amount, share, color) in enumerate(rows):
-    y = 3.18 + i * 0.48
+    y = 3.18 + i * 0.56
     rect(s, 0.55, y + 0.08, 0.11, 0.11, color, shape_type=MSO_SHAPE.OVAL)
     text(s, 0.8, y, 3.1, 0.26, head, 9.5, INK, bold=True)
     text(s, 4.35, y, 1.2, 0.26, amount, 9.5, INK, bold=True, align=PP_ALIGN.RIGHT)
     text(s, 5.65, y, 0.8, 0.26, share, 9.5, MUTED, align=PP_ALIGN.RIGHT)
 
-text(s, 0.55, 4.9, 7.4, 0.6,
+text(s, 0.55, 4.6, 7.4, 0.6,
      "Стоимость капитала — 0%. Залог и график платежей не нужны.",
      10.2, TEAL_DARK, bold=True, line_spacing=1.1)
 
 # right cards
 cards = [
-    ("СОБСТВЕННЫЕ СРЕДСТВА", "150 000 ₽", "Скорость, полный контроль,\nриск владельца.", WHITE, INK, LINE),
-    ("ГРАНТ / АКСЕЛЕРАТОР", "50 000 ₽", "Безвозвратно, но нужны\nзаявка и отчётность.", PALE_TEAL, TEAL_DARK, None),
+    ("СОБСТВЕННЫЕ СРЕДСТВА", "200 000 ₽", "Скорость, полный контроль,\nриск владельца.", WHITE, INK, LINE),
+    ("ДОЛГОВАЯ НАГРУЗКА", "0 ₽", "Кредиты и проценты\nне привлекаются.", PALE_TEAL, TEAL_DARK, None),
 ]
 for i, (head, amount, body, fill, color, ln) in enumerate(cards):
     y = 2.05 + i * 1.85
@@ -162,9 +159,9 @@ for i, (head, amount, body, fill, color, ln) in enumerate(cards):
 
 # risk / fallback
 rect(s, 0.55, 5.82, 8.3, 0.9, INK, None)
-text(s, 0.8, 5.96, 1.3, 0.22, "ЕСЛИ ГРАНТА НЕТ", 7.6, LIME, bold=True)
+text(s, 0.8, 5.96, 1.3, 0.22, "БЮДЖЕТ", 7.6, LIME, bold=True)
 text(s, 2.05, 5.94, 6.55, 0.62,
-     "Добираем 50 тыс. ₽ из собственных средств или переносим часть работ на следующий цикл.",
+     "200 тыс. ₽ собственных средств покрывают смету полностью: разработка — 190 тыс. ₽, юристы — 10 тыс. ₽.",
      8.8, WHITE, line_spacing=1.08)
 
 # conclusion

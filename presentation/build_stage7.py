@@ -117,20 +117,96 @@ def top_rule(slide, num_txt, section):
     line(slide, 0.65, 0.74, 12.68, 0.74, LINE, 1.0)
 
 
+# ---------- economic model (single source of truth for slide 14) ----------
+INVESTMENT = 200.0          # тыс. ₽, собственные средства
+ARPU = 20.0                 # тыс. ₽/мес
+ONBOARDING = 50.0           # тыс. ₽ за нового тенанта
+MARGIN = 0.70
+FIXED = 80.0                # тыс. ₽/мес с 3-го месяца
+DISCOUNT = 0.20             # годовая ставка
+HORIZON = 24                # месяцев
+
+
+def fmt_ru(value, digits=1):
+    return f"{value:.{digits}f}".replace(".", ",")
+
+
+def economics(ramp, arpu=ARPU, onboarding=ONBOARDING, margin=MARGIN,
+              fixed=FIXED, investment=INVESTMENT, horizon=HORIZON):
+    """Return monthly flows, cumulative flow, simple payback, NPV and ROI.
+
+    ramp — число платящих тенантов на конец месяцев 3..12 (10 значений).
+    Месяцы 1–2 — разработка, операционный поток равен нулю.
+    """
+    tenants = [0, 0, 0] + list(ramp)
+    flows = [-investment]
+    cumulative = [-investment]
+    for month in range(1, horizon + 1):
+        if month < 3:
+            count, new = 0, 0
+        elif month <= 12:
+            count, new = tenants[month], tenants[month] - tenants[month - 1]
+        else:
+            count, new = tenants[12], 0
+        flow = (count * arpu + new * onboarding) * margin - fixed if month >= 3 else 0
+        flows.append(flow)
+        cumulative.append(cumulative[-1] + flow)
+
+    payback = None
+    for month in range(1, horizon + 1):
+        if cumulative[month] >= 0 > cumulative[month - 1]:
+            payback = month - 1 + (-cumulative[month - 1]) / flows[month]
+            break
+
+    monthly_rate = (1 + DISCOUNT) ** (1 / 12) - 1
+    npv = sum(flow / (1 + monthly_rate) ** month for month, flow in enumerate(flows))
+    total_operating = sum(flows[1:])
+    roi = (total_operating - investment) / investment * 100
+    return {
+        "flows": flows,
+        "cumulative": cumulative,
+        "payback": payback,
+        "npv": npv,
+        "roi": roi,
+    }
+
+
+BASE = economics([1, 2, 2, 4, 4, 5, 7, 8, 9, 10])
+SCENARIOS = [
+    ("7", economics([1, 2, 3, 4, 4, 5, 6, 6, 6, 7]), False),
+    ("10", BASE, True),
+    ("14", economics([1, 3, 3, 6, 6, 7, 10, 11, 13, 14], arpu=25.0), False),
+]
+
+
+def scenario_payback(value):
+    return "> 24 мес" if value is None else f"{fmt_ru(value, 1)} мес"
+
+
+def scenario_npv(value):
+    if value >= 1000:
+        return f"{fmt_ru(value / 1000, 1)} млн ₽"
+    if value >= 100:
+        return f"{fmt_ru(value, 0)} тыс. ₽"
+    return f"{fmt_ru(value, 1)} тыс. ₽"
+
+
 # ============================================================
 # SLIDE 14 — ECONOMIC EFFICIENCY
 # ============================================================
 s = prs.slides.add_slide(BLANK)
 bg(s)
 top_rule(s, "07", "Экономическая эффективность")
-text(s, 0.65, 0.96, 11.2, 0.6, "Окупаемость: 12 месяцев, NPV 575 тыс. ₽", 27, INK, bold=True)
+text(s, 0.65, 0.96, 11.2, 0.6,
+     f"Окупаемость: {fmt_ru(BASE['payback'], 1)} месяца, NPV {fmt_ru(BASE['npv'], 0)} тыс. ₽",
+     27, INK, bold=True)
 text(s, 0.67, 1.55, 11.4, 0.3, "Базовый сценарий: 10 платящих тенантов к 12-му месяцу, ARPU 20 тыс. ₽, без маркетинга.", 9.8, MUTED)
 
 # KPI cards
 kpis = [
-    ("12 мес.", "простой срок окупаемости", WHITE, INK, LINE),
-    ("575 тыс. ₽", "NPV за 24 месяца, ставка 20%", INK, LIME, None),
-    ("399%", "ROI за 24 месяца", WHITE, INK, LINE),
+    (f"{fmt_ru(BASE['payback'], 1)} мес.", "простой срок окупаемости", WHITE, INK, LINE),
+    (f"{fmt_ru(BASE['npv'], 0)} тыс. ₽", "NPV за 24 месяца, ставка 20%", INK, LIME, None),
+    (f"{fmt_ru(BASE['roi'], 0)}%", "ROI за 24 месяца, без дисконтирования", WHITE, INK, LINE),
 ]
 for i, (big, small, fill, big_col, ln) in enumerate(kpis):
     x = 0.55 + i * 4.08
@@ -144,7 +220,7 @@ chart_data = CategoryChartData()
 chart_data.categories = [str(i) for i in range(13)]
 chart_data.add_series(
     "Накопленный поток",
-    (-200, -200, -200, -231, -248, -300, -254, -278, -253, -165, -98, -17, 78),
+    tuple(round(value, 1) for value in BASE["cumulative"][:13]),
 )
 gf = s.shapes.add_chart(
     XL_CHART_TYPE.LINE_MARKERS,
@@ -154,7 +230,7 @@ gf = s.shapes.add_chart(
 chart = gf.chart
 chart.has_legend = False
 chart.has_title = True
-chart.chart_title.text_frame.text = "Накопленный денежный поток, тыс. ₽"
+chart.chart_title.text_frame.text = "Накопленный денежный поток, тыс. ₽ (месяц от старта)"
 chart.font.name = FONT
 chart.font.size = Pt(8.5)
 chart.font.color.rgb = MUTED
@@ -203,9 +279,8 @@ text(s, 10.15, 3.7, 1.0, 0.2, "Срок", 6.8, MUTED, bold=True)
 text(s, 11.15, 3.7, 1.2, 0.2, "NPV", 6.8, MUTED, bold=True, align=PP_ALIGN.RIGHT)
 
 scenarios = [
-    ("7", "20 мес", "9 тыс. ₽", False),
-    ("10", "12 мес", "575 тыс. ₽", True),
-    ("14", "8 мес", "2,1 млн ₽", False),
+    (tenants, scenario_payback(result["payback"]), scenario_npv(result["npv"]), active)
+    for tenants, result, active in SCENARIOS
 ]
 for i, (tenants, payback, npv, active) in enumerate(scenarios):
     y = 3.98 + i * 0.5
@@ -215,19 +290,30 @@ for i, (tenants, payback, npv, active) in enumerate(scenarios):
     text(s, 10.1, y, 1.0, 0.24, payback, 8.8, INK if active else MUTED, bold=active)
     text(s, 11.05, y, 1.3, 0.24, npv, 8.8, TEAL_DARK if active else MUTED,
          bold=active, align=PP_ALIGN.RIGHT)
-text(s, 8.95, 5.55, 3.55, 0.35, "Базовый выделен. Оптимистичный — ARPU 25 тыс. ₽.", 6.9, MUTED, line_spacing=1.05)
+text(s, 8.95, 5.55, 3.55, 0.35,
+     "Базовый выделен. Пессимистичный — 7; оптимистичный — 14 тенантов, ARPU 25 тыс. ₽.",
+     6.9, MUTED, line_spacing=1.05)
 
 # assumptions and conclusion
 text(s, 0.55, 6.1, 12.1, 0.24,
-     "Допущения: ARPU 20 тыс. ₽ · онбординг 50 тыс. ₽ · маржа 70% · постоянные расходы 80 тыс. ₽/мес.",
+     "Допущения: ARPU 20 тыс. ₽ · онбординг 50 тыс. ₽ · маржа 70% · постоянные расходы 80 тыс. ₽/мес с 3-го месяца.",
      7.9, MUTED)
 
 rect(s, 0.55, 6.42, 12.13, 0.5, INK, None)
 text(s, 0.8, 6.54, 11.8, 0.26,
-     "Вывод: базовый сценарий окупается за 12 месяцев; запас до порога 18 месяцев — 6 месяцев.",
+     f"Вывод: базовый сценарий окупается за {fmt_ru(BASE['payback'], 1)} месяца; запас до порога 18 месяцев — {fmt_ru(18 - BASE['payback'], 1)} мес.",
      8.8, WHITE, bold=True)
 
 footer(s, 14)
+s.notes_slide.notes_text_frame.text = (
+    "Модель: −200 тыс. ₽ на старте (собственные средства). Месяцы 1–2 — разработка без операционного потока. "
+    "С месяца 3: ARPU 20 тыс. ₽, онбординг 50 тыс. ₽ за нового тенанта, маржа 70%, постоянные расходы 80 тыс. ₽/мес. "
+    "Набор тенантов на конец месяцев 3–12: 1, 2, 2, 4, 4, 5, 7, 8, 9, 10. После 12-го месяца — 10 тенантов и поток 60 тыс. ₽/мес. "
+    "Простая окупаемость — момент, когда накопленный поток становится неотрицательным (внутри месяца интерполируется). "
+    "NPV — 24 месяца, ставка 20% годовых (эффективная месячная). ROI — (операционный поток за 24 месяца − 200) / 200. "
+    "Сценарии: пессимистичный — 7 тенантов (1, 2, 3, 4, 4, 5, 6, 6, 6, 7), ARPU 20 тыс. ₽; "
+    "оптимистичный — 14 тенантов (1, 3, 3, 6, 6, 7, 10, 11, 13, 14), ARPU 25 тыс. ₽."
+)
 
 prs.save(str(OUT))
 print(OUT)
